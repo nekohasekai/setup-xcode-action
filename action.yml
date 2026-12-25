@@ -31,7 +31,7 @@ runs:
     - name: Restore Xcode
       id: cache
       if: steps.xcode.outputs.installed == 'false'
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@v6
       with:
         path: ${{ steps.xcode.outputs.path }}
         key: xcode-${{ runner.arch }}-${{ steps.xcode.outputs.build }}
@@ -45,7 +45,7 @@ runs:
         XCODE: ${{ steps.xcode.outputs.path }}
     - name: Save Xcode
       if: steps.xcode.outputs.installed == 'false' && steps.cache.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@v6
       with:
         path: ${{ steps.xcode.outputs.path }}
         key: xcode-${{ runner.arch }}-${{ steps.xcode.outputs.build }}
