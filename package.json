@@ -1,0 +1,12 @@
+{
+  "name": "setup-xcode-action",
+  "version": "1.0.0",
+  "description": "Select Xcode in GitHub Actions, downloading it from Apple when the runner does not have it",
+  "license": "MIT",
+  "repository": "github:nekohasekai/setup-xcode-action",
+  "type": "module",
+  "bin": "src/login.js",
+  "engines": {
+    "node": ">=20"
+  }
+}

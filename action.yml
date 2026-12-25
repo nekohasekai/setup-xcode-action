@@ -1,0 +1,68 @@
+name: Setup Xcode with downloads
+description: Select Xcode, downloading it from Apple when the runner does not have it
+branding:
+  icon: package
+  color: blue
+inputs:
+  version:
+    description: "`latest`, a stable version (`27`, `27.3`), or a build (`27C47`)"
+    default: latest
+  session:
+    description: Apple session, required to download
+outputs:
+  version:
+    description: Xcode version
+    value: ${{ steps.xcode.outputs.version }}
+  build:
+    description: Xcode build
+    value: ${{ steps.xcode.outputs.build }}
+  path:
+    description: Path of Xcode.app
+    value: ${{ steps.xcode.outputs.path }}
+runs:
+  using: composite
+  steps:
+    - name: Find Xcode
+      id: xcode
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/src/find.js"
+      env:
+        VERSION: ${{ inputs.version }}
+    - name: Restore Xcode
+      id: cache
+      if: steps.xcode.outputs.installed == 'false'
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{ steps.xcode.outputs.path }}
+        key: xcode-${{ runner.arch }}-${{ steps.xcode.outputs.build }}
+    - name: Download Xcode
+      if: steps.xcode.outputs.installed == 'false' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/src/download.js"
+      env:
+        SESSION: ${{ inputs.session }}
+        URL: ${{ steps.xcode.outputs.url }}
+        XCODE: ${{ steps.xcode.outputs.path }}
+    - name: Save Xcode
+      if: steps.xcode.outputs.installed == 'false' && steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{ steps.xcode.outputs.path }}
+        key: xcode-${{ runner.arch }}-${{ steps.xcode.outputs.build }}
+      env:
+        ZSTD_CLEVEL: 9
+    - name: Set up Xcode
+      if: steps.xcode.outputs.installed == 'false'
+      shell: bash
+      run: |-
+        sudo "$XCODE/Contents/Developer/usr/bin/xcodebuild" -license accept
+        sudo "$XCODE/Contents/Developer/usr/bin/xcodebuild" -runFirstLaunch
+      env:
+        XCODE: ${{ steps.xcode.outputs.path }}
+    - name: Select Xcode
+      shell: bash
+      run: |-
+        echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
+        "$XCODE/Contents/Developer/usr/bin/xcodebuild" -version
+      env:
+        XCODE: ${{ steps.xcode.outputs.path }}
